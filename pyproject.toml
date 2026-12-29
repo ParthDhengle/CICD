@@ -1,0 +1,9 @@
+[project]
+name = "github-action-2-with-docker-aws"
+version = "0.1.0"
+description = "Add your description here"
+readme = "README.md"
+requires-python = ">=3.12"
+dependencies = [
+    "fastapi[standard]>=0.170.1",
+]
