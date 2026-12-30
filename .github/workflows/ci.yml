@@ -10,13 +10,34 @@ jobs:
         runs-on: ubuntu-latest
         steps :
             -   name : checkout code
-                uses : actions/checkout@v4
-            
+                uses : actions/checkout@v5
+                
+            -   name: Verify Docker Hub secrets
+                env:
+                    DOCKER_USERNAME: ${{ secrets.DOCKERHUB_USERNAME }}
+                    DOCKER_TOKEN: ${{ secrets.DOCKERHUB_TOKEN }}
+                run: |
+                    if [ -z "$DOCKER_USERNAME" ]; then
+                    echo "Docker username is missing"
+                    exit 1
+                    fi
+
+                    if [ -z "$DOCKER_TOKEN" ]; then
+                    echo "Docker token is missing"
+                    exit 1
+                    fi
+
+                    echo "Both Docker Hub secrets are configured"
+                            
             -   name : Log in to Docker Hub
-                run : echo "${{ secrets.DOCKERHUB_TOKEN}}" | docker login -u "${{ secrets.DOCKERHUB_USERNAME}}" --password-stdin
+                run : |
+                    echo "${{ secrets.DOCKERHUB_TOKEN}}" | 
+                    docker login -u "${{ secrets.DOCKERHUB_USERNAME}}" --password-stdin
 
             -   name: build the image
-                run: docker build -t ${{secrets.DOCKERHUB_USERNAME}}/fastapi-app:latest .
+                run: |
+                    docker build -t ${{secrets.DOCKERHUB_USERNAME}}/fastapi-app:latest .
             
             -   name: Push to Docker Hub
-                run: docker push ${{secrets.DOCKERHUB_USERNAME}}/fastapi-app:latest
+                run: |
+                    docker push ${{secrets.DOCKERHUB_USERNAME}}/fastapi-app:latest
