@@ -1,0 +1,22 @@
+name: CI pipeline
+
+on:
+    push:
+        branches:
+            - main
+
+jobs:
+    build:
+        runs-on: ubuntu-latest
+        steps :
+            -   name : checkout code
+                uses : actions/checkout@v4
+            
+            -   name : Log in to Docker Hub
+                run : echo "${{ secrets.DOCKERHUB_TOKEN}}" | docker login -u "${{ secrets.DOCKERHUB_USERNAME}}" --password-stdin
+
+            -   name: build the image
+                run: docker build -t ${{secrets.DOCKERHUB_USERNAME}}/fastapi-app:latest .
+            
+            -   name: Push to Docker Hub
+                run: docker push ${{secrets.DOCKERHUB_USERNAME}}/fastapi-app:latest
